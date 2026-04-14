@@ -1,0 +1,5 @@
+# Patterns for integration fixture (lines starting with # ignored)
+supersecret123
+API_KEY=
+SECRET_TOKEN
+messysecret

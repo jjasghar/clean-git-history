@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Verify module path
+        run: test "$(head -1 go.mod)" = "module github.com/jjasghar/clean-git-history"
+
+      - name: Go fmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+
+      - name: Test
+        run: go test ./... -count=1
+
+      - name: Build
+        run: go build -o /tmp/clean-git-history ./cmd/clean-git-history/
