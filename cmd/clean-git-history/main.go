@@ -24,6 +24,10 @@ func main() {
 	apply := flag.Bool("apply", false, "perform rewrite (without this flag, only scans and prints a report)")
 	flag.Parse()
 
+	if args := flag.Args(); len(args) > 0 {
+		fmt.Fprintf(os.Stderr, "warning: ignoring extra arguments %q (use -repo for the repository path)\n", args)
+	}
+
 	if *patternsPath == "" {
 		fmt.Fprintln(os.Stderr, "error: -patterns is required")
 		flag.Usage()
@@ -75,6 +79,10 @@ func main() {
 			fmt.Fprintf(os.Stderr, "report: %v\n", err)
 			os.Exit(1)
 		}
+		if len(rep.Hits) == 0 {
+			fmt.Fprintf(os.Stdout, "\nNote: loaded %d pattern(s); scan searches **committed** history only (reachable blobs and optionally commit messages with -scan-messages). Uncommitted files are not scanned. To check whether a string exists in history: git grep -n %q $(git rev-list --all)\n",
+				len(raw), firstPatternForHint(raw))
+		}
 		fmt.Fprintln(os.Stdout, "\nThis was a dry run. Re-run with -apply to rewrite objects and update refs.")
 		fmt.Fprintln(os.Stdout, "Make a backup clone first; force-push will be required for remotes.")
 		return
@@ -96,7 +104,15 @@ func main() {
 
 func init() {
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: %s -patterns <file> [options]\n\n", os.Args[0])
+		fmt.Fprintf(os.Stderr, "Usage: %s -patterns <file> [-repo <path>] [options]\n\n", os.Args[0])
+		fmt.Fprintf(os.Stderr, "The pattern file lists strings to find inside git history, not files to delete.\n\n")
 		flag.PrintDefaults()
 	}
+}
+
+func firstPatternForHint(raw []string) string {
+	if len(raw) == 0 {
+		return ""
+	}
+	return raw[0]
 }

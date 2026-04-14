@@ -47,11 +47,18 @@ clean-git-history -repo /path/to/repo -patterns patterns.txt -apply
 
 After a successful rewrite, old objects remain until you run something like `git gc --prune=now`. Remotes require a **force push** if you already published the old history.
 
+### Why does the scan find nothing?
+
+The **pattern file** is a list of strings to search for **inside committed files** (and optionally commit messages). It is not a list of filenames to remove, and **uncommitted** changes are never scanned—only objects already in Git history. If your pattern never appears in any past commit, the report will correctly show no matches. Check with something like `git grep 'your-string' $(git rev-list --all)` in that repository.
+
 ## Development
 
 ```bash
 go test ./... -count=1
+go build -o clean-git-history ./cmd/clean-git-history/
 ```
+
+Plain `go build` in the repo root fails with **no Go files** because the root is only the module definition; the `main` package lives under `cmd/clean-git-history`.
 
 Integration tests in `internal/rewrite` require `git` on `PATH`.
 
